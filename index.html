@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calculadora gestacional e data provável do parto (código aberto)</title>
+<meta name="description" content="Calcule as semanas de gravidez, o trimestre e a data provável do parto (DPP) pela data da última menstruação. Código aberto, sem cadastro e sem coleta de dados.">
+<link rel="canonical" href="https://lelebrr.github.io/calculadora-gestacional/">
+<meta property="og:title" content="Calculadora gestacional e data provável do parto">
+<meta property="og:description" content="Semanas de gravidez, trimestre e DPP pela última menstruação. Código aberto e sem coleta de dados.">
+<meta property="og:type" content="website">
+<style>
+  :root { color-scheme: light dark; --a: #c2185b; }
+  body { font: 17px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; max-width: 42rem; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
+  h1 { font-size: 1.6rem; line-height: 1.25; }
+  label { display: block; font-weight: 600; margin: 1rem 0 .35rem; }
+  input, button { font: inherit; padding: .55rem .75rem; border-radius: .5rem; border: 1px solid #999; }
+  button { background: var(--a); color: #fff; border-color: var(--a); cursor: pointer; margin-left: .4rem; }
+  button:focus-visible, input:focus-visible, a:focus-visible { outline: 3px solid var(--a); outline-offset: 2px; }
+  #out { margin-top: 1.25rem; padding: 1rem; border-radius: .75rem; border: 1px solid #bbb; }
+  #out:empty { display: none; }
+  a { color: var(--a); }
+  small, footer { color: #666; }
+  @media (prefers-color-scheme: dark) { :root { --a: #f48fb1; } small, footer { color: #aaa; } }
+</style>
+</head>
+<body>
+<main>
+<h1>Calculadora gestacional e data provável do parto</h1>
+<p>Informe o primeiro dia da sua última menstruação (DUM). A calculadora mostra quantas semanas de gravidez você tem, em que trimestre está e a data provável do parto (DPP), pela regra de Naegele (DUM + 280 dias).</p>
+
+<form id="f" novalidate>
+  <label for="dum">Primeiro dia da última menstruação</label>
+  <input type="date" id="dum" name="dum" required>
+  <button type="submit">Calcular</button>
+</form>
+<div id="out" role="status" aria-live="polite"></div>
+
+<h2>Como a conta é feita</h2>
+<ul>
+  <li><strong>Idade gestacional:</strong> dias entre a DUM e hoje, em semanas completas mais dias.</li>
+  <li><strong>Data provável do parto:</strong> DUM + 280 dias (40 semanas).</li>
+  <li><strong>Trimestres:</strong> 1º até 13 semanas, 2º de 14 a 27 semanas e 3º a partir de 28 semanas.</li>
+</ul>
+<p><small>A DPP é uma estimativa: só cerca de 1 em cada 20 bebês nasce exatamente nela. Se o ultrassom do 1º trimestre der outra data, vale a do ultrassom. Esta ferramenta não substitui o acompanhamento pré-natal.</small></p>
+
+<h2>Quer mais do que a conta?</h2>
+<p>A <a href="https://www.ubaby.com.br/ferramentas/calculadora-gestacional">calculadora gestacional completa da Ubaby</a> também mostra os ultrassons e exames de cada fase. O guia <a href="https://www.ubaby.com.br/gravidez">gravidez semana a semana</a> explica o que acontece com o bebê e com você em cada semana, e o <a href="https://www.ubaby.com.br/diario-da-gravidez-online">diário da gravidez online</a> guarda os ultrassons e os palpites da família num site privado.</p>
+</main>
+
+<footer>
+  <p>Código aberto (licença MIT) no <a href="https://github.com/lelebrr/calculadora-gestacional">GitHub</a>. Nada do que você digita sai do seu navegador. Feito pela <a href="https://www.ubaby.com.br/">Ubaby</a>, o site e diário privado do bebê para a família.</p>
+</footer>
+
+<script src="calc.js"></script>
+<script>
+  var f = document.getElementById('f'), dum = document.getElementById('dum'), out = document.getElementById('out')
+  var pad = function (n) { return String(n).padStart(2, '0') }
+  var t = new Date(), today = t.getFullYear() + '-' + pad(t.getMonth() + 1) + '-' + pad(t.getDate())
+  dum.max = today
+  var br = function (iso) { return new Date(iso + 'T12:00:00Z').toLocaleDateString('pt-BR', { timeZone: 'UTC', day: 'numeric', month: 'long', year: 'numeric' }) }
+  var line = function (text) { var p = document.createElement('p'); p.textContent = text; out.appendChild(p); return p }
+
+  f.addEventListener('submit', function (e) {
+    e.preventDefault()
+    out.textContent = ''
+    var r = dum.value && calc(dum.value, today)
+    if (!r) { line('Confira a data: ela precisa ser de hoje ou de antes, e de no máximo 44 semanas atrás.'); return }
+    line(r.weeks + ' semanas e ' + r.days + (r.days === 1 ? ' dia' : ' dias') + ' de gravidez · ' + r.trimester + 'º trimestre')
+    line('Data provável do parto: ' + br(r.dpp))
+    line(r.remaining >= 0 ? 'Faltam cerca de ' + r.remaining + ' dias.' : 'A data provável já passou há ' + -r.remaining + ' dias.')
+    if (r.weeks >= 4 && r.weeks <= 42) {
+      var p = line('Veja o que acontece agora: ')
+      var a = document.createElement('a')
+      a.href = 'https://www.ubaby.com.br/gravidez/semana-' + r.weeks
+      a.textContent = 'gravidez de ' + r.weeks + ' semanas'
+      p.appendChild(a)
+    }
+  })
+</script>
+</body>
+</html>
